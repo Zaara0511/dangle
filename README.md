@@ -20,6 +20,7 @@ Make a charm, tuck in a message, and send it as a parcel that someone rips open.
 | Path | What is in it |
 |---|---|
 | `public/` | The website |
+| `build.mjs` | Joins the scripts into one small file, in `dist/`, so the page opens quickly |
 | `netlify/functions/gift.mjs` | Saves a parcel and returns its short link |
 | `netlify/functions/open.mjs` | Opens a parcel and adds its preview card |
 
