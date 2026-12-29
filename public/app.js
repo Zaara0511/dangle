@@ -58,16 +58,18 @@ addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, t
 // ---- Without 3D graphics a parcel still opens, drawn flat: the paper first, then the letter and what hangs on the charm ----
 const when = n => n ? new Date(Math.floor(n / 1e4), Math.floor(n / 100) % 100 - 1, n % 100).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 const signed = g => [g.from && `From ${g.from}`, g.d && `packed on ${when(g.d)}`].filter(Boolean).join(', ');
+// Opens a sheet at its first line. Browsers jump to its button, which sits at the end.
+const unfold = id => { const d = $(id); d.showModal(); d.scrollTop = 0; };
 const fillLetter = s => { $('lTo').textContent = s.to ? `Dear ${s.to},` : 'Hello,'; $('lB').textContent = s.note; $('lF').textContent = s.from ? `With love,\n${s.from}` : ''; };
 const solid = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 function plain() {
-  document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('dialog').close()); $('helpB').onclick = () => $('help').showModal(); $('snd').hidden = $('gl').hidden = true; $('logo').onclick = () => { location.href = window.GIFT === undefined ? location.pathname : '/'; };
+  document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('dialog').close()); $('helpB').onclick = () => unfold('help'); $('snd').hidden = $('gl').hidden = true; $('logo').onclick = () => { location.href = window.GIFT === undefined ? location.pathname : '/'; };
   const u = unpack(location.hash || window.GIFT || ''), g = u && clean(u), w = $('wait');
   if (!g) { $('home').hidden = false; $('start').hidden = true; w.hidden = false; w.textContent = `${window.LOST ? 'This parcel could not be found. Check the link. ' : ''}Making a charm needs 3D graphics, which are turned off in this browser. Please try another one.`; return; }
   $('home').hidden = w.hidden = true; $('gift').hidden = false; const f = document.createElement('img'); f.id = 'flat'; f.alt = 'The wrapped parcel'; f.src = wrapCard(g.w < FIRSTWRAP ? FIRSTWRAP : g.w).toDataURL(); document.body.append(f);
   $('gT').textContent = `A parcel for ${g.to || 'you'}`; $('gF').textContent = signed(g); $('gA').textContent = 'Open the parcel'; $('gB').textContent = 'This browser can’t show 3D, so it opens in a simpler way.'; $('gGo').textContent = 'Open the parcel'; $('gL').hidden = true;
   $('gGo').onclick = () => { const all = g.s.flatMap(t => t.c), letters = all.filter(c => CHARMS[c.i].a).map(c => c.l).join(''), names = [...new Set(all.filter(c => !CHARMS[c.i].a).map(c => CHARMS[c.i].n))], tiny = all.filter(c => c.t).map(c => `${CHARMS[c.i].n}: “${c.t}”`);
-    f.style.opacity = .35; $('gT').textContent = g.to ? `${g.to}’s ${USES[useOf(g.h)].w}` : `Your ${USES[useOf(g.h)].w}`; $('gA').textContent = [names.join(', '), letters && `the letters ${letters}`].filter(Boolean).join(' and '); $('gB').textContent = [...tiny, 'Open the link in another browser to see the charm itself.'].join(' '); $('gGo').textContent = 'Read the message'; $('gGo').hidden = !g.note; $('gGo').onclick = () => $('letter').showModal(); if (g.note) { fillLetter(g); $('letter').showModal(); } };
+    f.style.opacity = .35; $('gT').textContent = g.to ? `${g.to}’s ${USES[useOf(g.h)].w}` : `Your ${USES[useOf(g.h)].w}`; $('gA').textContent = [names.join(', '), letters && `the letters ${letters}`].filter(Boolean).join(' and '); $('gB').textContent = [...tiny, 'Open the link in another browser to see the charm itself.'].join(' '); $('gGo').textContent = 'Read the message'; $('gGo').hidden = !g.note; $('gGo').onclick = () => unfold('letter'); if (g.note) { fillLetter(g); unfold('letter'); } };
 }
 if (!solid) { plain(); break app; }
 
@@ -168,10 +170,10 @@ function tell() { const g = G, me = g.to || 'you'; $('dots').innerHTML = g.stage
 const bare = () => { const p = window.GIFT !== undefined ? '/' : location.pathname + location.search; window.GIFT = window.GIFT === undefined ? undefined : ''; history.replaceState(null, '', p); };
 const leave = () => { preview ? go('make', 4) : (bare(), forget(), anew(), go('ask')); };
 $('gGo').onclick = () => G.stage < 6 ? advance() : G.note ? openLetter() : leave(); $('gL').onclick = leave;
-function openLetter() { const s = view === 'gift' ? G : S; if (!s.note) return; hush(); fx.paper(); fillLetter(s); $('letter').showModal(); }
+function openLetter() { const s = view === 'gift' ? G : S; if (!s.note) return; hush(); fx.paper(); fillLetter(s); unfold('letter'); }
 document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d => d.onclick = e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } });
-$('helpB').onclick = () => $('help').showModal();
+$('helpB').onclick = () => unfold('help');
 
 // ---- Thumbnails ----
 let tg, ts, tc, thumbs = {};
